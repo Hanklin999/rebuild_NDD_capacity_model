@@ -331,8 +331,21 @@ def frame_to_csv(frame: pd.DataFrame) -> bytes:
 
 def mmdd_editor(default_values: list[str], *, key: str, label: str) -> list[str]:
     st.markdown(f"**{label}**")
+
+    # An empty Python list becomes a float64 pandas column by default. Streamlit's
+    # TextColumn rejects that dtype, so explicitly create a string column even
+    # when there are no preset dates (for example, additional free-shipping days).
+    editor_frame = pd.DataFrame(
+        {
+            "日期（MM-DD）": pd.Series(
+                [str(value) for value in default_values],
+                dtype="string",
+            )
+        }
+    )
+
     edited = st.data_editor(
-        pd.DataFrame({"日期（MM-DD）": default_values}),
+        editor_frame,
         num_rows="dynamic",
         use_container_width=True,
         hide_index=True,
@@ -341,6 +354,7 @@ def mmdd_editor(default_values: list[str], *, key: str, label: str) -> list[str]
             "日期（MM-DD）": st.column_config.TextColumn(
                 "日期（MM-DD）",
                 help="例如 11-11。按表格底部的＋可以新增日期。",
+                default="",
             )
         },
     )
@@ -555,7 +569,7 @@ def main() -> None:
 
     st.title("🚚 NDD Capacity Decision Support")
     st.caption(
-        "v1.1.0｜用 Forecasting、OR-Tools 與 Monte Carlo，把 NDD 需求轉成每日 SOC 與各地區 LH 行動建議。所有資料皆為合成或匿名重建。"
+        "v1.1.1｜用 Forecasting、OR-Tools 與 Monte Carlo，把 NDD 需求轉成每日 SOC 與各地區 LH 行動建議。所有資料皆為合成或匿名重建。"
     )
     with st.expander("第一次使用？先看這三件事", expanded=False):
         st.markdown(

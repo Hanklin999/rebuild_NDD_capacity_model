@@ -1,4 +1,4 @@
-# NDD Capacity Decision Support — v1.1.0
+# NDD Capacity Decision Support — v1.1.1
 
 [繁體中文 README](README_zh-TW.md) · [Deployment guide](DEPLOYMENT.md) · [Portfolio playbook（中文）](docs/PORTFOLIO_PLAYBOOK_zh-TW.md)
 

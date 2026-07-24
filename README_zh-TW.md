@@ -1,4 +1,4 @@
-# NDD 隔日到貨 Capacity Decision Support — v1.1.0
+# NDD 隔日到貨 Capacity Decision Support — v1.1.1
 
 [English README](README.md) · [使用說明](docs/USER_GUIDE_zh-TW.md) · [作品集價值提升指南](docs/PORTFOLIO_PLAYBOOK_zh-TW.md)
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.1
+
+- Fixed Streamlit Cloud crash when the additional free-shipping-date table starts empty.
+- Explicitly sets the MM-DD editor column to pandas string dtype and supplies an empty text default.
+
 ## v1.1.0
 
 ### Frontend
