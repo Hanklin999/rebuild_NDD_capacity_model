@@ -2,17 +2,33 @@
 
 ## v1.1.0
 
-- Rebuilt the Streamlit UI as a configurable scenario planner.
-- Added editable spike-day and free-shipping calendars.
-- Added editable demand, NDD-share, seller drop-off, and ranking parameters.
-- Added North/South SOC capacity, dock, truck, route, and overtime controls.
-- Added editable county/region categories with order-share validation.
-- Added explicit truck-route and configured route-cap constraints to the MILP.
-- Added frontend validation for route feasibility and percentage totals.
-- Added scenario JSON and CSV downloads.
-- Added GitHub Actions tests and Streamlit Community Cloud deployment documentation.
-- Added Windows batch scripts that avoid PowerShell execution-policy issues.
+### Frontend
 
-## v1.0.0
+- Reorganized parameters into four guided Traditional Chinese sections.
+- Replaced raw SOC editing with separate N/S SOC control panels.
+- Added calculated IB, OB, truck, and effective LH limits.
+- Added editable spike-day and additional free-shipping-day tables.
+- Added live regional store and normal-day NDD previews.
+- Added Traditional Chinese captions and parameter explanations.
 
-- Initial Python forecasting, optimization, Monte Carlo simulation, and Streamlit rebuild.
+### Results
+
+- Added a seven-day daily action summary.
+- Added N/S SOC expected-parcel-versus-threshold tables.
+- Added regional LH count tables.
+- Added risk levels and expected-action interpretations.
+- Added store-coverage and parcel-volume route requirements.
+- Added binding route-constraint labels.
+
+### Pipeline
+
+- Added `regional_operations_plan.csv`.
+- Added `presentation.py` for weekly views, risk levels, and expected actions.
+- Expanded tests for regional capacity and weekly result construction.
+
+### Documentation
+
+- Rewritten English README.
+- Added a beginner-friendly Traditional Chinese README.
+- Added a detailed Traditional Chinese user guide.
+- Added a portfolio and interview playbook.

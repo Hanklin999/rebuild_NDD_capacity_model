@@ -1,4 +1,4 @@
-# Mathematical formulation — v1.1
+# Mathematical formulation — v1.1.0
 
 ## Indices
 
@@ -12,7 +12,7 @@
 - `x[d,r] ≥ 0`: accepted NDD orders
 - `z[d] ∈ {0,1}`: global weekday ranking action
 - `o[p,s] ∈ {0,…,max_ot[s]}`: SOC overtime hours
-- `q[p,r] ∈ Z+`: route count
+- `q[p,r] ∈ Z+`: regional route / LH count
 
 ## Demand availability
 
@@ -39,11 +39,19 @@ Sunday processing capacity and overtime are zero.
 ≤ boxes_per_truck × parcels_per_box × q[p,r]
 ```
 
+The corresponding volume-driven minimum route count is:
+
+```text
+ceil(expected_processing_load[p,r] / route_parcel_capacity)
+```
+
 ## Store coverage
 
 ```text
 q[p,r] ≥ ceil(store_count[r] × active_store_rate / stores_per_route_max)
 ```
+
+The regional output compares the store-coverage minimum with the parcel-volume minimum and labels the binding requirement.
 
 ## SOC route limit
 
@@ -76,4 +84,17 @@ route cost
 + ranking-action cost
 ```
 
-The three strategy presets adjust the customer-impact weights while preserving the same hard constraints.
+The three strategy presets adjust customer-impact weights while preserving the same hard constraints.
+
+## Presentation layer
+
+The following items are calculated after optimization and are not decision variables:
+
+- utilization
+- capacity buffer
+- risk level
+- expected-action text
+- binding route-constraint label
+- equivalent NDD unavailability hours
+
+The presentation layer translates model outputs into planner-facing summaries without changing the optimized solution.

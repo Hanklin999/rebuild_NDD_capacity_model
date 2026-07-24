@@ -18,6 +18,7 @@ from .flow_mapping import build_kernel
 class OptimizationResult:
     order_plan: pd.DataFrame
     operations_plan: pd.DataFrame
+    regional_operations_plan: pd.DataFrame
     summary: dict[str, Any]
 
 
@@ -369,25 +370,59 @@ def _format_solution(
             )
     order_plan = pd.DataFrame(order_rows)
 
+    regional_operations_rows: list[dict[str, Any]] = []
+    route_capacity = float(config.route_parcel_capacity)
+    for p in process_dates:
+        for r in regions:
+            load = sum(
+                kernel.get((d, p), 0.0) * values[indices[("x", d, r)]]
+                for d in dates
+            )
+            route_count = int(round(values[indices[("route", p, r)]]))
+            minimum_routes = int(data["min_routes"][(p, r)])
+            volume_required_routes = 0 if load <= 0 else math.ceil(load / route_capacity)
+            available_route_capacity = route_count * route_capacity
+            if minimum_routes > volume_required_routes:
+                binding_constraint = "store_coverage"
+            elif volume_required_routes > minimum_routes:
+                binding_constraint = "parcel_volume"
+            else:
+                binding_constraint = "both"
+            regional_operations_rows.append(
+                {
+                    "date": p,
+                    "region": r,
+                    "soc": soc_by_region[r],
+                    "processing_load": round(load),
+                    "routes": route_count,
+                    "minimum_routes": minimum_routes,
+                    "volume_required_routes": volume_required_routes,
+                    "binding_route_constraint": binding_constraint,
+                    "route_capacity": round(available_route_capacity),
+                    "route_utilization": (
+                        0.0 if available_route_capacity <= 0 else load / available_route_capacity
+                    ),
+                    "average_parcels_per_route": (
+                        0.0 if route_count <= 0 else load / route_count
+                    ),
+                }
+            )
+    regional_operations_plan = pd.DataFrame(regional_operations_rows)
+
     operations_rows: list[dict[str, Any]] = []
     for p in process_dates:
         for s, soc in config.socs.items():
-            load_by_region: dict[str, float] = {}
-            for r in regions:
-                if soc_by_region[r] != s:
-                    continue
-                load_by_region[r] = sum(
-                    kernel.get((d, p), 0.0) * values[indices[("x", d, r)]]
-                    for d in dates
-                )
-            load = sum(load_by_region.values())
+            soc_regions = regional_operations_plan[
+                (regional_operations_plan["date"] == p)
+                & (regional_operations_plan["soc"] == s)
+            ]
+            load = float(soc_regions["processing_load"].sum())
             overtime = int(round(values[indices[("o", p, s)]]))
             capacity = 0 if pd.Timestamp(p).weekday() == 6 else (
                 soc.base_processing_capacity + soc.hourly_overtime_capacity * overtime
             )
-            route_count = int(round(sum(
-                values[indices[("route", p, r)]] for r in regions if soc_by_region[r] == s
-            )))
+            route_count = int(soc_regions["routes"].sum())
+            route_capacity_total = route_count * route_capacity
             operations_rows.append(
                 {
                     "date": p,
@@ -397,6 +432,10 @@ def _format_solution(
                     "utilization": 0.0 if capacity == 0 else load / capacity,
                     "overtime_hours": overtime,
                     "routes": route_count,
+                    "route_capacity": round(route_capacity_total),
+                    "route_utilization": (
+                        0.0 if route_capacity_total <= 0 else load / route_capacity_total
+                    ),
                     "route_constraint_limit": soc.route_slot_limit,
                     "dock_route_limit": min(soc.inbound_route_slots, soc.outbound_route_slots),
                     "truck_route_limit": soc.truck_route_slots,
@@ -440,4 +479,9 @@ def _format_solution(
         "ranking_action_days": int(order_plan.groupby("date")["ranking_action"].max().sum()),
         "max_soc_utilization": float(operations_plan["utilization"].max()),
     }
-    return OptimizationResult(order_plan=order_plan, operations_plan=operations_plan, summary=summary)
+    return OptimizationResult(
+        order_plan=order_plan,
+        operations_plan=operations_plan,
+        regional_operations_plan=regional_operations_plan,
+        summary=summary,
+    )

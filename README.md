@@ -1,93 +1,164 @@
-# rebuild_NDD_capacity_model — v1.1
+# NDD Capacity Decision Support — v1.1.0
 
-A configurable decision-science rebuild of an e-commerce Next-Day Delivery capacity-planning framework.
+[繁體中文 README](README_zh-TW.md) · [Deployment guide](DEPLOYMENT.md) · [Portfolio playbook（中文）](docs/PORTFOLIO_PLAYBOOK_zh-TW.md)
 
-The original operating model connected platform demand, seller drop-off behavior, sorting limits, dock availability, routes, and NDD restrictions. This repository reconstructs the planning problem with **Python, forecasting, mixed-integer optimization, Monte Carlo validation, and Streamlit** using fully synthetic data.
+![Tests](https://github.com/Hanklin999/rebuild_NDD_capacity_model/actions/workflows/tests.yml/badge.svg)
 
-> **Portfolio disclaimer:** all data, costs, capacities, and operational rules are reconstructed, anonymized, or synthetic. No confidential company data is included.
+A configurable decision-science rebuild of a real-world Next-Day Delivery (NDD) capacity-planning framework.
 
-## Live decision flow
+The application converts demand assumptions into a seven-day operating plan for:
+
+- **N SOC / S SOC processing capacity**
+- **Regional LH (line-haul / route) counts**
+- **Overtime recommendations**
+- **NDD ranking and restriction actions**
+- **Capacity and route risk under uncertainty**
+
+> **Portfolio disclaimer:** all data, costs, capacities, and operating rules are reconstructed, anonymized, or synthetic. No confidential company data is included.
+
+## Why this project exists
+
+The original operating model was a rule-based Google Sheets planning tool connecting platform demand, seller drop-off behavior, sorting limits, dock availability, routes, and NDD restrictions.
+
+This repository rebuilds the same decision problem as a reproducible Python application:
 
 ```mermaid
 flowchart LR
-    A[Configurable demand and calendar] --> B[Hybrid demand forecast]
+    A[Configurable demand & calendar] --> B[Hybrid demand forecast]
     B --> C[Seller drop-off mapping]
-    C --> D[OR-Tools capacity optimization]
-    D --> E[Monte Carlo and batch-event simulation]
+    C --> D[MILP capacity optimization]
+    D --> E[Monte Carlo validation]
     E --> F[Streamlit decision support]
 ```
 
-## What changed in v1.1
+The goal is not to claim a production replacement. The goal is to demonstrate how operational knowledge can be translated into:
 
-The Streamlit frontend now lets planners modify and rerun the model without editing JSON or Python:
+1. assumptions and data-generating rules,
+2. decision variables,
+3. hard constraints,
+4. an objective function,
+5. uncertainty validation,
+6. and a planner-facing interface.
 
-- Spike-day list and recurring/additional free-shipping days.
-- Normal and spike demand levels and NDD shares.
-- Ranking-action timing and NDD reduction.
-- Seller drop-off distributions.
-- North/South SOC processing capacity, dock count, turns, overtime, truck count, and route limits.
-- Boxes per truck, parcels per box, stores per route, and active-store rate.
-- County/region categories, SOC mapping, and order-share percentages.
-- Route, overtime, and service-restriction costs.
-- Demand, processing, and route uncertainty parameters.
-- Planning horizon, Monte Carlo runs, random seed, and strategy.
+## What changed in v1.1.0
 
-The app validates date formats, order-share totals, drop-off shares, and basic route feasibility before solving.
+### More intuitive scenario controls
+
+The Streamlit frontend is reorganized into four guided sections:
+
+1. **Demand & calendar** — normal demand, spike dates, free-shipping days, NDD shares, ranking effects, and seller drop-off behavior.
+2. **SOC, trucks & LH** — N/S SOC processing capacity, docks, inbound/outbound turns, trucks, route caps, overtime, boxes per truck, and parcels per box.
+3. **Regional mix** — editable county/region categories, SOC mapping, order share, and implied store/demand preview.
+4. **Costs & uncertainty** — route cost, overtime cost, restriction-cost proxy, and Monte Carlo variation assumptions.
+
+Every major parameter includes a short Traditional Chinese explanation in the app.
+
+### Seven-day action tables
+
+The results page now provides three planner-friendly weekly tables:
+
+#### 1. Daily action summary
+
+- Potential NDD orders
+- Accepted NDD orders
+- Affected-demand rate
+- Total LH count
+- Overtime
+- Risk level
+- Expected actions
+
+#### 2. N SOC / S SOC daily capacity plan
+
+- Expected parcels vs. processing threshold
+- Processing utilization and capacity buffer
+- LH count vs. effective route limit
+- Overtime
+- Risk level
+- Expected actions
+
+#### 3. Regional LH plan
+
+- Expected parcels vs. assigned LH capacity
+- Recommended LH count
+- Minimum LH count from store coverage
+- Minimum LH count from parcel volume
+- Binding route constraint
+- Average parcels per route
+- Risk level
+- Expected actions
+
+### New regional operational output
+
+The pipeline now exports:
+
+```text
+regional_operations_plan.csv
+```
+
+This file exposes the optimizer's daily route recommendation by region rather than only the SOC-level total.
+
+## Default planning scenario
+
+- Normal SPX demand: **800K orders/day**
+- Normal NDD share: **25%**
+- Spike demand: **1.2M–3.0M orders/day**
+- Spike NDD share: **10%**
+- N SOC base capacity: **140K parcels/day**
+- S SOC base capacity: **50K parcels/day**
+- Route capacity: **256 boxes × 5.5 parcels = 1,408 parcels**
+- Maximum overtime: **2 hours per SOC/day**
+- Ranking action reduction: **30% of eligible post-effective-hour NDD demand**
+- Route cost: **NT$8,000 per route**
+- Overtime cost: **NT$100,000 per SOC-hour**
+- Service-restriction cost proxy: **NT$30 per affected order**
 
 ## Decisions and constraints
 
 The mixed-integer model decides:
 
-- Accepted NDD orders by date and county/region category.
-- Global weekday ranking action.
-- Overtime hours by SOC.
-- Regional route counts.
+- accepted NDD orders by date and region,
+- whether to trigger a global weekday ranking action,
+- overtime hours by SOC,
+- regional LH / route counts.
 
 It enforces:
 
-- Processing capacity.
-- Inbound and outbound dock slots.
-- Truck availability and routes per truck.
-- Configured maximum routes per day.
-- Route parcel capacity.
-- Minimum route coverage for active stores.
+- SOC processing capacity,
+- inbound dock slots,
+- outbound dock slots,
+- truck availability,
+- routes per truck,
+- configured maximum route count,
+- route parcel capacity,
+- minimum route coverage for active stores.
 
-The effective SOC route limit is:
+The effective daily SOC route limit is:
 
 ```text
 min(
   inbound dock slots,
   outbound dock slots,
-  available trucks × routes per truck per day,
-  configured maximum routes per day
+  available trucks × routes per truck,
+  configured maximum routes
 )
 ```
 
-## Default scenario
+## Forecasting and uncertainty
 
-- Normal SPX demand: 800K orders/day, including 200K potential NDD orders.
-- Spike demand: 1.2M–3.0M SPX orders/day with 10% NDD share.
-- North SOC capacity: 140K/day; South SOC: 50K/day.
-- Default route capacity: 256 boxes × 5.5 parcels = 1,408 parcels.
-- Global ranking action cuts eligible post-effective-hour NDD demand by 30%.
-- Maximum two overtime hours per SOC/day.
-- Mid-mile, SLA, and free-shipping-threshold optimization are excluded.
+The forecasting layer compares:
 
-## Repository structure
+- a 7-day seasonal-naive baseline,
+- a histogram gradient-boosting model using calendar features.
 
-```text
-rebuild_NDD_capacity_model/
-├── app.py
-├── config/default.json
-├── DEPLOYMENT.md
-├── docs/
-├── requirements.txt
-├── scripts/
-├── src/rebuild_ndd_capacity_model/
-├── tests/
-├── .github/workflows/tests.yml
-└── .streamlit/config.toml
-```
+Known spike dates are handled as scenario events rather than pretending a generic model can infer campaign magnitude from the calendar alone.
+
+The Monte Carlo layer perturbs:
+
+- normal and spike demand,
+- SOC processing capacity,
+- per-route capacity.
+
+It reports breach probabilities, P95 ending backlog, and P95 maximum utilization.
 
 ## Run locally on Windows
 
@@ -104,36 +175,91 @@ Or double-click:
 1. `scripts/setup_windows.bat`
 2. `scripts/run_streamlit_windows.bat`
 
+## Run the CLI pipeline
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_pipeline.py `
+  --strategy balanced `
+  --forecast-days 7 `
+  --simulation-runs 200 `
+  --output outputs\sample
+```
+
 ## Run tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-GitHub Actions runs the same tests on pushes and pull requests.
+GitHub Actions runs the same test suite on pushes and pull requests.
 
-## Deploy
-
-See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the exact GitHub Desktop and Streamlit Community Cloud steps.
-
-Community Cloud deployment coordinates:
+## Repository structure
 
 ```text
-Repository: <your username>/rebuild-NDD-capacity-model
-Branch: main
-Main file path: app.py
-Python: 3.12
+rebuild_NDD_capacity_model/
+├── app.py                         # Streamlit planner interface
+├── config/default.json            # Default scenario
+├── src/rebuild_ndd_capacity_model/
+│   ├── data_generator.py          # Synthetic demand history
+│   ├── forecasting.py             # Forecast baseline and ML model
+│   ├── flow_mapping.py            # Order date → processing date
+│   ├── optimization.py            # MILP decisions and constraints
+│   ├── simulation.py              # Monte Carlo validation
+│   ├── presentation.py            # Weekly risks and expected actions
+│   └── pipeline.py                # End-to-end orchestration
+├── docs/
+│   ├── assumptions.md
+│   ├── mathematical_formulation.md
+│   ├── USER_GUIDE_zh-TW.md
+│   └── PORTFOLIO_PLAYBOOK_zh-TW.md
+├── tests/
+├── outputs/sample/
+└── .github/workflows/tests.yml
 ```
 
-## Output metrics
+## Model boundaries
 
-- Potential, accepted, and affected NDD orders.
-- Affected-demand rate and equivalent NDD unavailability hours.
-- SOC utilization, capacity buffer, overtime, and route plan.
-- Route, overtime, and service-restriction costs.
-- Processing and route breach probabilities.
-- P95 ending backlog and maximum utilization.
+This version intentionally excludes:
+
+- mid-mile exchange modeling,
+- SLA calculation,
+- individual-store routing across 2,400 stores,
+- free-shipping threshold optimization,
+- real production data ingestion,
+- automated execution of operational actions.
+
+The expected-action text is a decision-support interpretation of the model output, not an automatic operational command.
+
+## AI-assisted development disclosure
+
+The implementation was developed with AI assistance. Project ownership lies in:
+
+- selecting and defining the real operational problem,
+- reconstructing business rules and assumptions,
+- identifying decision variables and constraints,
+- validating inconsistent assumptions,
+- choosing scope boundaries,
+- interpreting results and risks,
+- designing the planner workflow and documentation.
+
+This repository should be evaluated as an **AI-assisted decision-science reconstruction**, not as a claim that every line was written from memory without tooling.
 
 ## Resume-ready description
 
-> Rebuilt a nationwide next-day-delivery planning framework as a configurable Python decision-science application, integrating demand forecasting, mixed-integer capacity optimization, and Monte Carlo validation across two fulfillment centers and editable geographic clusters; quantified trade-offs among NDD availability, truck and dock capacity, route cost, and overtime under synthetic demand uncertainty.
+> Rebuilt a nationwide next-day-delivery planning framework as a configurable Python decision-support application, integrating calendar-based demand forecasting, mixed-integer capacity optimization, regional LH planning, and Monte Carlo validation across two SOCs and six geographic clusters.
+
+For a more conservative wording:
+
+> Led the problem formulation and AI-assisted development of a Python decision-support application that translated real fulfillment rules into configurable demand, SOC capacity, regional route, and uncertainty scenarios using synthetic data.
+
+## Next steps
+
+The most valuable next improvements are:
+
+1. manually validate one complete day against a hand calculation,
+2. add scenario-comparison views across the three strategies,
+3. separate store share from order share,
+4. add public-holiday processing rules,
+5. document three sensitivity experiments with screenshots.
+
+See [the Traditional Chinese portfolio playbook](docs/PORTFOLIO_PLAYBOOK_zh-TW.md) for a step-by-step plan.

@@ -15,25 +15,25 @@
   "optimization": {
     "strategy": "balanced",
     "solver": "scipy.milp",
-    "total_potential_ndd_orders": 1971878,
-    "total_accepted_ndd_orders": 1657069,
-    "total_affected_orders": 314809,
-    "affected_demand_rate": 0.1596493292181362,
-    "equivalent_ndd_unavailability_hours": 35.49867703228764,
-    "route_cost": 10352000.0,
-    "overtime_cost": 2100000.0,
-    "service_restriction_cost_proxy": 9444270.0,
-    "total_cost": 21896270.0,
+    "total_potential_ndd_orders": 1419978,
+    "total_accepted_ndd_orders": 1205458,
+    "total_affected_orders": 214519,
+    "affected_demand_rate": 0.1510720588628838,
+    "equivalent_ndd_unavailability_hours": 22.242980537036413,
+    "route_cost": 7912000.0,
+    "overtime_cost": 1200000.0,
+    "service_restriction_cost_proxy": 6435570.0,
+    "total_cost": 15547570.0,
     "ranking_action_days": 1,
-    "max_soc_utilization": 1.0000000000000002
+    "max_soc_utilization": 1.000005
   },
   "simulation": {
     "simulation_runs": 50.0,
-    "processing_breach_probability": 0.72,
-    "dock_or_route_breach_probability": 1.0,
-    "mean_affected_demand_rate": 0.17636518476359447,
-    "mean_end_backlog": 41853.10923612714,
-    "p95_end_backlog": 62485.028901818885,
-    "p95_max_utilization": 1.0502705926628588
+    "processing_breach_probability": 0.84,
+    "dock_or_route_breach_probability": 0.98,
+    "mean_affected_demand_rate": 0.16768588037108473,
+    "mean_end_backlog": 65717.35540176989,
+    "p95_end_backlog": 87718.8234264778,
+    "p95_max_utilization": 1.0594111837711078
   }
 }

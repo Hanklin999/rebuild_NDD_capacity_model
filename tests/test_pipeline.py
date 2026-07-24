@@ -18,3 +18,4 @@ def test_pipeline_smoke(tmp_path):
     )
     assert "optimization" in summary
     assert (tmp_path / "summary.json").exists()
+    assert (tmp_path / "regional_operations_plan.csv").exists()

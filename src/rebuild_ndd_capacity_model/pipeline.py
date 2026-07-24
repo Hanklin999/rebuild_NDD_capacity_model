@@ -64,6 +64,9 @@ def run_pipeline(
     forecast_regions.to_csv(output / "forecast_by_region.csv", index=False)
     plan.order_plan.to_csv(output / "order_plan.csv", index=False)
     plan.operations_plan.to_csv(output / "operations_plan.csv", index=False)
+    plan.regional_operations_plan.to_csv(
+        output / "regional_operations_plan.csv", index=False
+    )
     simulation.runs.to_csv(output / "simulation_runs.csv", index=False)
 
     summary = {

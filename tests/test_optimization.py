@@ -20,3 +20,6 @@ def test_plan_respects_capacity_and_route_constraints():
     assert (ops["route_constraint_limit"] <= ops["dock_route_limit"]).all()
     assert (ops["route_constraint_limit"] <= ops["truck_route_limit"]).all()
     assert result.summary["affected_demand_rate"] >= 0
+    regional_ops = result.regional_operations_plan
+    assert (regional_ops["processing_load"] <= regional_ops["route_capacity"] + 1).all()
+    assert (regional_ops["routes"] >= regional_ops["minimum_routes"]).all()
