@@ -1,0 +1,82 @@
+{
+  "project": {
+    "name": "rebuild_NDD_capacity_model",
+    "version": "1.0.0",
+    "currency": "TWD",
+    "random_seed": 42
+  },
+  "demand": {
+    "normal_spx_orders": 800000,
+    "normal_ndd_share": 0.25,
+    "spike_ndd_share": 0.10,
+    "spike_order_min": 1200000,
+    "spike_order_max": 3000000,
+    "shipping_fee_day_multiplier": 1.15,
+    "friday_14_23_multiplier": 0.80,
+    "ranking_reduction_rate": 0.30,
+    "ranking_effective_hour": 10,
+    "spike_dates": ["01-11", "02-02", "03-03", "04-04", "05-05", "06-18", "07-07", "08-08", "09-18", "10-10", "11-11", "12-12"]
+  },
+  "seller_dropoff": {
+    "weekday_same_day_evening": 0.20,
+    "weekday_next_day_daytime": 0.35,
+    "weekday_close_to_deadline": 0.45,
+    "saturday_voluntary": 0.40,
+    "sunday_voluntary": 0.10
+  },
+  "network": {
+    "total_stores": 2400,
+    "average_store_slots": 700,
+    "average_daily_pickup": 300,
+    "average_pickup_days": 1.75,
+    "parcels_per_box": 5.5,
+    "boxes_per_truck": 256,
+    "stores_per_route_min": 17,
+    "stores_per_route_max": 18,
+    "active_store_rate": 0.95,
+    "route_cost": 8000,
+    "service_restriction_cost_per_order": 30,
+    "ranking_action_cost": 1000
+  },
+  "socs": {
+    "north": {
+      "base_processing_capacity": 140000,
+      "docks": 50,
+      "inbound_turns": 2,
+      "outbound_turns": 2,
+      "processing_hours": 6,
+      "max_overtime_hours": 2,
+      "overtime_cost_per_hour": 100000
+    },
+    "south": {
+      "base_processing_capacity": 50000,
+      "docks": 25,
+      "inbound_turns": 2,
+      "outbound_turns": 2,
+      "processing_hours": 6,
+      "max_overtime_hours": 2,
+      "overtime_cost_per_hour": 100000
+    }
+  },
+  "regions": [
+    {"name": "Taipei-Keelung-Taoyuan", "soc": "north", "share": 0.45},
+    {"name": "Hsinchu-Miaoli", "soc": "north", "share": 0.10},
+    {"name": "Taichung-Changhua-Nantou", "soc": "north", "share": 0.10},
+    {"name": "Yunlin-Chiayi-Tainan", "soc": "south", "share": 0.10},
+    {"name": "Kaohsiung-Pingtung", "soc": "south", "share": 0.20},
+    {"name": "Yilan", "soc": "north", "share": 0.05}
+  ],
+  "optimization": {
+    "strategies": {
+      "lowest_cost": {"closure_weight": 0, "ranking_weight": 0},
+      "balanced": {"closure_weight": 100, "ranking_weight": 40},
+      "lowest_customer_impact": {"closure_weight": 1000, "ranking_weight": 400}
+    }
+  },
+  "simulation": {
+    "normal_demand_cv": 0.08,
+    "spike_demand_cv": 0.15,
+    "processing_capacity_cv": 0.03,
+    "route_capacity_cv": 0.05
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "project": {
+    "name": "rebuild_NDD_capacity_model",
+    "version": "1.0.0",
+    "currency": "TWD",
+    "random_seed": 42
+  },
+  "forecast_metrics": {
+    "selected_model": "hist_gradient_boosting",
+    "validation_mae": 137479.96330843456,
+    "validation_wape": 0.15580951398793608,
+    "seasonal_naive_mae": 194593.3,
+    "ml_mae": 137479.96330843456
+  },
+  "optimization": {
+    "strategy": "balanced",
+    "solver": "scipy.milp",
+    "total_potential_ndd_orders": 2098802,
+    "total_accepted_ndd_orders": 1646868,
+    "total_affected_orders": 451934,
+    "affected_demand_rate": 0.21532950702353057,
+    "equivalent_ndd_unavailability_hours": 38.77385217391982,
+    "route_cost": 10296000.0,
+    "overtime_cost": 1900000.0,
+    "service_restriction_cost_proxy": 13558020.0,
+    "total_cost": 25754020.0,
+    "ranking_action_days": 3,
+    "max_soc_utilization": 1.0
+  },
+  "simulation": {
+    "simulation_runs": 50.0,
+    "processing_breach_probability": 0.84,
+    "dock_or_route_breach_probability": 1.0,
+    "mean_affected_demand_rate": 0.22631614733660435,
+    "mean_end_backlog": 157551.64243075726,
+    "p95_end_backlog": 201428.01917645658,
+    "p95_max_utilization": 1.0608957076290533
+  }
+}
