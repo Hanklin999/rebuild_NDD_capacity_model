@@ -1,28 +1,46 @@
 {
   "project": {
     "name": "rebuild_NDD_capacity_model",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "currency": "TWD",
     "random_seed": 42
   },
   "demand": {
     "normal_spx_orders": 800000,
     "normal_ndd_share": 0.25,
-    "spike_ndd_share": 0.10,
+    "spike_ndd_share": 0.1,
     "spike_order_min": 1200000,
     "spike_order_max": 3000000,
     "shipping_fee_day_multiplier": 1.15,
-    "friday_14_23_multiplier": 0.80,
-    "ranking_reduction_rate": 0.30,
+    "friday_14_23_multiplier": 0.8,
+    "ranking_reduction_rate": 0.3,
     "ranking_effective_hour": 10,
-    "spike_dates": ["01-11", "02-02", "03-03", "04-04", "05-05", "06-18", "07-07", "08-08", "09-18", "10-10", "11-11", "12-12"]
+    "spike_dates": [
+      "01-11",
+      "02-02",
+      "03-03",
+      "04-04",
+      "05-05",
+      "06-18",
+      "07-07",
+      "08-08",
+      "09-18",
+      "10-10",
+      "11-11",
+      "12-12"
+    ],
+    "shipping_fee_weekdays": [
+      2,
+      5
+    ],
+    "shipping_fee_dates": []
   },
   "seller_dropoff": {
-    "weekday_same_day_evening": 0.20,
+    "weekday_same_day_evening": 0.2,
     "weekday_next_day_daytime": 0.35,
     "weekday_close_to_deadline": 0.45,
-    "saturday_voluntary": 0.40,
-    "sunday_voluntary": 0.10
+    "saturday_voluntary": 0.4,
+    "sunday_voluntary": 0.1
   },
   "network": {
     "total_stores": 2400,
@@ -46,7 +64,10 @@
       "outbound_turns": 2,
       "processing_hours": 6,
       "max_overtime_hours": 2,
-      "overtime_cost_per_hour": 100000
+      "overtime_cost_per_hour": 100000,
+      "available_trucks": 100,
+      "routes_per_truck_per_day": 1,
+      "max_routes_per_day": 100
     },
     "south": {
       "base_processing_capacity": 50000,
@@ -55,22 +76,58 @@
       "outbound_turns": 2,
       "processing_hours": 6,
       "max_overtime_hours": 2,
-      "overtime_cost_per_hour": 100000
+      "overtime_cost_per_hour": 100000,
+      "available_trucks": 50,
+      "routes_per_truck_per_day": 1,
+      "max_routes_per_day": 50
     }
   },
   "regions": [
-    {"name": "Taipei-Keelung-Taoyuan", "soc": "north", "share": 0.45},
-    {"name": "Hsinchu-Miaoli", "soc": "north", "share": 0.10},
-    {"name": "Taichung-Changhua-Nantou", "soc": "north", "share": 0.10},
-    {"name": "Yunlin-Chiayi-Tainan", "soc": "south", "share": 0.10},
-    {"name": "Kaohsiung-Pingtung", "soc": "south", "share": 0.20},
-    {"name": "Yilan", "soc": "north", "share": 0.05}
+    {
+      "name": "Taipei-Keelung-Taoyuan",
+      "soc": "north",
+      "share": 0.45
+    },
+    {
+      "name": "Hsinchu-Miaoli",
+      "soc": "north",
+      "share": 0.1
+    },
+    {
+      "name": "Taichung-Changhua-Nantou",
+      "soc": "north",
+      "share": 0.1
+    },
+    {
+      "name": "Yunlin-Chiayi-Tainan",
+      "soc": "south",
+      "share": 0.1
+    },
+    {
+      "name": "Kaohsiung-Pingtung",
+      "soc": "south",
+      "share": 0.2
+    },
+    {
+      "name": "Yilan",
+      "soc": "north",
+      "share": 0.05
+    }
   ],
   "optimization": {
     "strategies": {
-      "lowest_cost": {"closure_weight": 0, "ranking_weight": 0},
-      "balanced": {"closure_weight": 100, "ranking_weight": 40},
-      "lowest_customer_impact": {"closure_weight": 1000, "ranking_weight": 400}
+      "lowest_cost": {
+        "closure_weight": 0,
+        "ranking_weight": 0
+      },
+      "balanced": {
+        "closure_weight": 100,
+        "ranking_weight": 40
+      },
+      "lowest_customer_impact": {
+        "closure_weight": 1000,
+        "ranking_weight": 400
+      }
     }
   },
   "simulation": {

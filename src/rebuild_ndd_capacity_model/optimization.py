@@ -146,7 +146,7 @@ def _solve_scipy(data: dict[str, Any], config: ModelConfig, strategy: str) -> Op
         for r in regions:
             idx = indices[("route", p, r)]
             integrality[idx] = 1
-            upper[idx] = config.socs[soc_by_region[r]].outbound_route_slots
+            upper[idx] = config.socs[soc_by_region[r]].route_slot_limit
             c[idx] = network["route_cost"]
 
     rows: list[tuple[dict[int, float], float, float]] = []
@@ -199,10 +199,7 @@ def _solve_scipy(data: dict[str, Any], config: ModelConfig, strategy: str) -> Op
                 for r in regions
                 if soc_by_region[r] == s
             }
-            slot_limit = min(
-                config.socs[s].inbound_route_slots,
-                config.socs[s].outbound_route_slots,
-            )
+            slot_limit = config.socs[s].route_slot_limit
             rows.append((coeff, -np.inf, slot_limit))
 
     A = lil_matrix((len(rows), n), dtype=float)
@@ -267,7 +264,7 @@ def _solve_ortools(data: dict[str, Any], config: ModelConfig, strategy: str) -> 
     routes = {
         (p, r): solver.IntVar(
             0,
-            config.socs[soc_by_region[r]].outbound_route_slots,
+            config.socs[soc_by_region[r]].route_slot_limit,
             f"routes_{p.date()}_{r}",
         )
         for p in process_dates for r in regions
@@ -291,7 +288,7 @@ def _solve_ortools(data: dict[str, Any], config: ModelConfig, strategy: str) -> 
             solver.Add(load <= route_capacity * routes[(p, r)])
             solver.Add(routes[(p, r)] >= data["min_routes"][(p, r)])
         for s in soc_names:
-            slot_limit = min(config.socs[s].inbound_route_slots, config.socs[s].outbound_route_slots)
+            slot_limit = config.socs[s].route_slot_limit
             solver.Add(solver.Sum(routes[(p, r)] for r in regions if soc_by_region[r] == s) <= slot_limit)
 
     objective = solver.Objective()
@@ -400,7 +397,10 @@ def _format_solution(
                     "utilization": 0.0 if capacity == 0 else load / capacity,
                     "overtime_hours": overtime,
                     "routes": route_count,
+                    "route_constraint_limit": soc.route_slot_limit,
                     "dock_route_limit": min(soc.inbound_route_slots, soc.outbound_route_slots),
+                    "truck_route_limit": soc.truck_route_slots,
+                    "configured_route_limit": soc.max_routes_per_day,
                     "capacity_buffer": round(capacity - load),
                 }
             )

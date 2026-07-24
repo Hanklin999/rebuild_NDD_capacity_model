@@ -1,39 +1,39 @@
 {
   "project": {
     "name": "rebuild_NDD_capacity_model",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "currency": "TWD",
     "random_seed": 42
   },
   "forecast_metrics": {
     "selected_model": "hist_gradient_boosting",
-    "validation_mae": 137479.96330843456,
-    "validation_wape": 0.15580951398793608,
-    "seasonal_naive_mae": 194593.3,
-    "ml_mae": 137479.96330843456
+    "validation_mae": 106429.42030661138,
+    "validation_wape": 0.12617420754995026,
+    "seasonal_naive_mae": 145560.26666666666,
+    "ml_mae": 106429.42030661138
   },
   "optimization": {
     "strategy": "balanced",
     "solver": "scipy.milp",
-    "total_potential_ndd_orders": 2098802,
-    "total_accepted_ndd_orders": 1646868,
-    "total_affected_orders": 451934,
-    "affected_demand_rate": 0.21532950702353057,
-    "equivalent_ndd_unavailability_hours": 38.77385217391982,
-    "route_cost": 10296000.0,
-    "overtime_cost": 1900000.0,
-    "service_restriction_cost_proxy": 13558020.0,
-    "total_cost": 25754020.0,
-    "ranking_action_days": 3,
-    "max_soc_utilization": 1.0
+    "total_potential_ndd_orders": 1971878,
+    "total_accepted_ndd_orders": 1657069,
+    "total_affected_orders": 314809,
+    "affected_demand_rate": 0.1596493292181362,
+    "equivalent_ndd_unavailability_hours": 35.49867703228764,
+    "route_cost": 10352000.0,
+    "overtime_cost": 2100000.0,
+    "service_restriction_cost_proxy": 9444270.0,
+    "total_cost": 21896270.0,
+    "ranking_action_days": 1,
+    "max_soc_utilization": 1.0000000000000002
   },
   "simulation": {
     "simulation_runs": 50.0,
-    "processing_breach_probability": 0.84,
+    "processing_breach_probability": 0.72,
     "dock_or_route_breach_probability": 1.0,
-    "mean_affected_demand_rate": 0.22631614733660435,
-    "mean_end_backlog": 157551.64243075726,
-    "p95_end_backlog": 201428.01917645658,
-    "p95_max_utilization": 1.0608957076290533
+    "mean_affected_demand_rate": 0.17636518476359447,
+    "mean_end_backlog": 41853.10923612714,
+    "p95_end_backlog": 62485.028901818885,
+    "p95_max_utilization": 1.0502705926628588
   }
 }

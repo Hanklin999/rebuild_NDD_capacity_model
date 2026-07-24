@@ -1,65 +1,79 @@
-# Mathematical Formulation
+# Mathematical formulation — v1.1
 
-## Sets
+## Indices
 
-- `t ∈ T`: order dates.
-- `p ∈ P`: processing dates.
-- `r ∈ R`: six geographic store clusters.
-- `s ∈ S`: North and South SOCs.
-
-## Parameters
-
-- `D[t,r]`: potential NDD orders.
-- `A[t,r]`: potential NDD orders after 10:00.
-- `K[t,p]`: seller drop-off mapping from order date to processing date.
-- `C[s]`: base processing capacity.
-- `H[s]`: additional capacity per overtime hour.
-- `Q`: parcel capacity per route (1,408).
-- `L[s]`: dock route-slot limit.
+- `d`: order date
+- `p`: processing date
+- `r`: county/region category
+- `s`: SOC (`north`, `south`)
 
 ## Decision variables
 
-- `x[t,r] ≥ 0`: accepted NDD orders.
-- `z[t] ∈ {0,1}`: global ranking intervention.
-- `o[p,s] ∈ {0,1,2}`: SOC overtime hours.
-- `v[p,r] ∈ Z+`: routes assigned to a region.
+- `x[d,r] ≥ 0`: accepted NDD orders
+- `z[d] ∈ {0,1}`: global weekday ranking action
+- `o[p,s] ∈ {0,…,max_ot[s]}`: SOC overtime hours
+- `q[p,r] ∈ Z+`: route count
 
-## Constraints
+## Demand availability
 
-### Demand after ranking
+Accepted demand cannot exceed potential demand after the ranking intervention:
 
-`x[t,r] + 0.30 × A[t,r] × z[t] ≤ D[t,r]`
+```text
+x[d,r] + reduction_rate × post_effective_hour_demand[d,r] × z[d]
+≤ potential_ndd[d,r]
+```
 
-`z[t] = 0` on weekends.
+## Processing capacity
 
-### SOC processing
+```text
+Σ(d,r mapped to s) flow_weight[d,p] × x[d,r]
+≤ base_capacity[p,s] + hourly_ot_capacity[s] × o[p,s]
+```
 
-`Σr∈s Σt K[t,p]x[t,r] ≤ C[s] + H[s]o[p,s]`
+Sunday processing capacity and overtime are zero.
 
-### Route capacity
+## Route parcel capacity
 
-`Σt K[t,p]x[t,r] ≤ Qv[p,r]`
+```text
+Σd flow_weight[d,p] × x[d,r]
+≤ boxes_per_truck × parcels_per_box × q[p,r]
+```
 
-### Store coverage
+## Store coverage
 
-`v[p,r] ≥ ceil(active stores[r] / 18)`
+```text
+q[p,r] ≥ ceil(store_count[r] × active_store_rate / stores_per_route_max)
+```
 
-### Dock slots
+## SOC route limit
 
-`Σr∈s v[p,r] ≤ L[s]`
+For each SOC:
+
+```text
+route_limit[s] = min(
+  docks[s] × inbound_turns[s],
+  docks[s] × outbound_turns[s],
+  available_trucks[s] × routes_per_truck_per_day[s],
+  max_routes_per_day[s]
+)
+```
+
+and:
+
+```text
+Σ(r mapped to s) q[p,r] ≤ route_limit[s]
+```
 
 ## Objective
 
-The model minimizes a strategy-specific weighted sum of:
+The optimizer minimizes:
 
-1. Route cost.
-2. SOC overtime cost.
-3. Service-restriction cost proxy.
-4. Region-level NDD closure impact.
-5. Lower-weight ranking impact.
+```text
+route cost
++ SOC overtime cost
++ service-restriction cost proxy
++ strategy-specific customer-impact weights
++ ranking-action cost
+```
 
-Three configurations expose the trade-off frontier:
-
-- `lowest_cost`
-- `balanced`
-- `lowest_customer_impact`
+The three strategy presets adjust the customer-impact weights while preserving the same hard constraints.

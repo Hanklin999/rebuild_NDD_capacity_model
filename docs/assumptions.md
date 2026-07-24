@@ -1,78 +1,70 @@
-# v1.0 Assumptions and Scope
+# Model assumptions — v1.1
 
-## Demand
+All assumptions are editable in the Streamlit frontend and can be downloaded as scenario JSON.
 
-- Baseline SPX orders: 800,000/day.
-- Baseline channel mix: 75% Normal and 25% potential NDD.
-- Fixed spike dates: 1/11, 2/2, 3/3, 4/4, 5/5, 6/18, 7/7, 8/8, 9/18, 10/10, 11/11, 12/12.
-- Spike SPX demand ranges from 1.2M to 3.0M/day; spike NDD share is 10%.
-- Wednesday and Saturday shipping-fee days have a 1.15 multiplier unless the date is already a spike day.
-- Friday 14:00-23:00 demand is 80% of an ordinary weekday's same hours.
+## Demand and calendar
 
-## Seller behavior
+- Normal-day SPX orders default to 800,000 with a 25% NDD share.
+- Spike-day SPX orders default to 1.2M–3.0M with a 10% NDD share.
+- Spike days use an editable `MM-DD` list.
+- Free-shipping days support editable recurring weekdays and additional `MM-DD` dates.
+- Free-shipping multipliers do not stack on spike days.
+- Friday 14:00–23:00 demand uses an editable same-hour multiplier.
 
-Weekday eligible parcels are modeled as:
+## Seller drop-off
 
-- 20% same-day evening drop-off.
-- 35% next-day daytime drop-off.
-- 45% close to the deadline.
+Default weekday distribution:
 
-For daily optimization, the latter two shares are aggregated into the next eligible processing day. The simulation keeps their late-arrival shape.
+- 20% same-day evening
+- 35% next-day daytime
+- 45% close to deadline
 
-- Saturday voluntary drop-off: 40%; the remainder rolls to Monday.
-- Sunday voluntary drop-off: 10%; Sunday SOC processing is closed, so the total workload rolls to Monday.
+Saturday and Sunday voluntary drop-off shares are separately configurable. The model maps orders into future processing days with a simplified flow kernel.
 
 ## Network
 
-- 2,400 stores.
-- Average 700 parcel slots/store.
-- Average 300 pickups/store/day and 1.75-day dwell time, giving an implied 75% mean occupancy.
-- One truck carries 256 boxes × 5.5 parcels = 1,408 parcels/route.
-- Each route covers 17-18 stores.
-- First-mile inbound and last-mile outbound each have two separate dock turns; mid-mile is out of scope.
+- Two SOCs are modeled: North and South.
+- Mid-mile is excluded.
+- Inbound and outbound dock windows are separate but both constrain daily routes.
+- Truck availability, routes per truck, and maximum routes per day are explicit limits.
+- Actual route count is decided by the optimizer.
+- Route parcel capacity equals boxes per truck multiplied by parcels per box.
+- Region order shares are also used to allocate store counts in v1.1.
 
-## SOCs
+## Stores
 
-| SOC | Base capacity | Docks | Max overtime | Hourly overtime capacity |
-|---|---:|---:|---:|---:|
-| North | 140,000/day | 50 | 2 hours | 23,333/hour |
-| South | 50,000/day | 25 | 2 hours | 8,333/hour |
+Default assumptions:
 
-Sunday processing capacity is zero.
+- 2,400 stores
+- 700 parcel slots/store
+- 300 daily pickups/store
+- 1.75-day average pickup duration
+- 95% active-store rate
+- 17–18 stores per route
 
-## Decisions
+## Costs
 
-- Global NDD ranking adjustment, available only on weekdays.
-- It is assumed to be triggered at 09:00, effective at 10:00, and reduces post-10:00 NDD demand by 30%.
-- Region-level NDD acceptance caps.
-- Route counts by region.
-- Overtime hours by SOC.
+- Route fixed cost
+- SOC overtime cost/hour
+- Service-restriction cost proxy/order
+- Small ranking-action fixed cost
 
-## Objectives and cost proxies
+SLA and actual customer compensation are outside scope, so the order-level restriction cost is a planning proxy rather than a claimed accounting cost.
 
-Hard constraints:
+## Uncertainty
 
-- Processing capacity cannot be exceeded.
-- Truck and dock capacity cannot be exceeded.
-- Overtime is capped at two hours per SOC/day.
+Monte Carlo validation perturbs:
 
-Primary outcomes:
+- normal demand
+- spike demand
+- processing capacity
+- route parcel capacity
+- within-window arrival shape
 
-- Affected-demand rate.
-- Operating and service-restriction cost.
+## Scope exclusions
 
-Costs:
-
-- NT$8,000 per route.
-- NT$100,000 per overtime hour per SOC.
-- NT$30 per affected potential NDD order as a service-restriction cost proxy.
-
-The NT$30 is a portfolio modeling proxy. v1.0 does not claim that every restricted order is a measured late-delivery compensation event.
-
-## Explicit exclusions
-
-- Mid-mile exchange.
-- SLA calculation.
-- Free-shipping threshold optimization.
-- Individual-store vehicle routing.
-- Production data or confidential company logic.
+- Mid-mile transfers
+- SLA measurement
+- Individual-store vehicle routing
+- Free-shipping-threshold optimization
+- Actual proprietary data

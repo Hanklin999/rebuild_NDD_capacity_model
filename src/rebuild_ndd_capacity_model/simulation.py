@@ -15,17 +15,37 @@ class SimulationResult:
     summary: dict[str, float]
 
 
-def _batch_queue_backlog(load: float, capacity: float, overtime_hours: int, rng: np.random.Generator) -> float:
+def _batch_queue_backlog(
+    load: float,
+    capacity: float,
+    overtime_hours: int,
+    config: ModelConfig,
+    rng: np.random.Generator,
+) -> float:
     """Simplified batch-event queue for one SOC-day.
 
-    35% arrives in daytime and 45% close to the deadline; same-day evening flow
-    creates the remaining tail. Service is spread across 6 + overtime hours.
+    The six-hour arrival shape is derived from the configurable weekday seller
+    drop-off shares. Overtime adds service time but no new planned arrivals.
     """
     if load <= 0:
         return 0.0
     hours = 6 + overtime_hours
     service_per_hour = capacity / max(hours, 1)
-    arrival_weights = np.array([0.08, 0.10, 0.12, 0.15, 0.20, 0.35], dtype=float)
+    drop = config.raw["seller_dropoff"]
+    daytime = float(drop["weekday_next_day_daytime"])
+    evening = float(drop["weekday_same_day_evening"])
+    deadline = float(drop["weekday_close_to_deadline"])
+    arrival_weights = np.array(
+        [
+            daytime * 0.40,
+            daytime * 0.60,
+            evening * 0.45,
+            evening * 0.55,
+            deadline * 0.40,
+            deadline * 0.60,
+        ],
+        dtype=float,
+    )
     if hours > 6:
         arrival_weights = np.pad(arrival_weights, (0, hours - 6), constant_values=0.0)
     arrival_weights = arrival_weights[:hours]
@@ -107,6 +127,7 @@ def run_monte_carlo(
                 load,
                 actual_capacity,
                 int(planned.overtime_hours),
+                config,
                 rng,
             )
 

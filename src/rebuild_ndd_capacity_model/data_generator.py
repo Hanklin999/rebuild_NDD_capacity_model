@@ -24,7 +24,10 @@ def _date_features(days: Iterable[pd.Timestamp], config: ModelConfig) -> pd.Data
     for ts in pd.to_datetime(list(days)):
         mmdd = ts.strftime("%m-%d")
         is_spike = mmdd in config.spike_dates
-        is_shipping_fee = ts.weekday() in (2, 5)  # Wednesday, Saturday
+        is_shipping_fee = (
+            ts.weekday() in config.shipping_fee_weekdays
+            or mmdd in config.shipping_fee_dates
+        )
         rows.append(
             {
                 "date": ts.normalize(),
