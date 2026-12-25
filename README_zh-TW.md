@@ -13,6 +13,36 @@
 
 > 所有數字、成本、產能與規則皆為合成、匿名或依實務經驗重新建構，不包含任何公司機密資料。
 
+## 線上 Demo 與產品介面
+
+**[開啟 Streamlit 互動式決策工具](https://rebuild-ndd-capacity-model.streamlit.app/)**
+
+以下截圖展示使用重建情境的一週規劃流程，所有數字僅供模型展示，並非公司真實營運成果。
+
+### 1. 情境設定與一週決策儀表板
+
+選擇規劃策略、規劃天數與模擬次數，查看一週 KPI 及每日建議行動。
+
+![情境設定與一週決策儀表板](demo/01ScenarioConfiguration.png)
+
+### 2. 各地區運輸資源配置
+
+依日期與地區查看建議 LH Count、路線容量使用率、主要限制與建議行動。
+
+![各地區 LH 規劃與決策支援](demo/02DecisionSupport.png)
+
+### 3. 產能分析
+
+比較規劃期間的潛在 NDD 需求、各地區需求組成、SOC 處理使用率及各地區 LH Count 趨勢。
+
+![產能與需求分析](demo/03CapacityAnalytics.png)
+
+### 4. Monte Carlo 風險模擬
+
+透過壓力測試與風險指標，評估需求及產能波動下規劃方案的穩健性。
+
+![Monte Carlo 風險模擬](demo/04RiskSimulation.png)
+
 ## 這個專案在解決什麼？
 
 SPX 每天可能有大量訂單，其中一部分選擇 NDD。問題是：

@@ -16,6 +16,36 @@ The application converts demand assumptions into a seven-day operating plan for:
 
 > **Portfolio disclaimer:** all data, costs, capacities, and operating rules are reconstructed, anonymized, or synthetic. No confidential company data is included.
 
+## Live demo & screenshots
+
+**[Launch the interactive Streamlit app](https://rebuild-ndd-capacity-model.streamlit.app/)**
+
+The following screenshots show the planning workflow using a reconstructed sample scenario. All figures are illustrative, not actual company operating results.
+
+### 1. Scenario configuration & weekly decision dashboard
+
+Select a planning strategy, forecast horizon, and simulation count; review the weekly KPIs and daily recommended actions.
+
+![Scenario configuration and weekly decision dashboard](demo/01ScenarioConfiguration.png)
+
+### 2. Regional resource allocation
+
+Review recommended LH counts, route capacity utilization, binding constraints, and expected actions by region and day.
+
+![Regional LH planning and decision support](demo/02DecisionSupport.png)
+
+### 3. Capacity analytics
+
+Compare projected NDD demand, regional demand mix, SOC processing utilization, and regional LH counts over the planning horizon.
+
+![Capacity and demand analytics](demo/03CapacityAnalytics.png)
+
+### 4. Monte Carlo risk simulation
+
+Assess the robustness of the capacity plan under demand and capacity uncertainty using stress-test results and risk metrics.
+
+![Monte Carlo risk simulation](demo/04RiskSimulation.png)
+
 ## Why this project exists
 
 The original operating model was a rule-based Google Sheets planning tool connecting platform demand, seller drop-off behavior, sorting limits, dock availability, routes, and NDD restrictions.
@@ -207,6 +237,7 @@ rebuild_NDD_capacity_model/
 │   ├── simulation.py              # Monte Carlo validation
 │   ├── presentation.py            # Weekly risks and expected actions
 │   └── pipeline.py                # End-to-end orchestration
+├── demo/                           # Product screenshots
 ├── docs/
 │   ├── assumptions.md
 │   ├── mathematical_formulation.md
