@@ -275,22 +275,4 @@ The implementation was developed with AI assistance. Project ownership lies in:
 
 This repository should be evaluated as an **AI-assisted decision-science reconstruction**, not as a claim that every line was written from memory without tooling.
 
-## Resume-ready description
-
-> Rebuilt a nationwide next-day-delivery planning framework as a configurable Python decision-support application, integrating calendar-based demand forecasting, mixed-integer capacity optimization, regional LH planning, and Monte Carlo validation across two SOCs and six geographic clusters.
-
-For a more conservative wording:
-
-> Led the problem formulation and AI-assisted development of a Python decision-support application that translated real fulfillment rules into configurable demand, SOC capacity, regional route, and uncertainty scenarios using synthetic data.
-
-## Next steps
-
-The most valuable next improvements are:
-
-1. manually validate one complete day against a hand calculation,
-2. add scenario-comparison views across the three strategies,
-3. separate store share from order share,
-4. add public-holiday processing rules,
-5. document three sensitivity experiments with screenshots.
-
 See [the Traditional Chinese portfolio playbook](docs/PORTFOLIO_PLAYBOOK_zh-TW.md) for a step-by-step plan.
